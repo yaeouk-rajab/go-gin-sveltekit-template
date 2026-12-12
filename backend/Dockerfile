@@ -11,7 +11,7 @@ COPY . .
 RUN CGO_ENABLED=0 go build -o starterapp . \
     && CGO_ENABLED=0 go build -o provision-operator ./cmd/provision-operator
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 RUN adduser -D -u 10001 appuser
 COPY --from=build /app/starterapp /usr/local/bin/starterapp
