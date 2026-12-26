@@ -128,6 +128,29 @@ BACKEND_URL=http://localhost:8080 npm run dev
 4. In the frontend, fetch from `+page.server.ts` with `backendFetch`, and build
    pages from `#lib/components`.
 
+## Releasing
+
+After CI has passed for a commit on `main`, push a tag `vX.Y.Z` (or
+`vX.Y.Z-rc.1`) on it. The release builds the backend and frontend images, smoke
+tests them together (`.github/scripts/smoke-test.sh` applies the migrations,
+creates an operator and logs in through the frontend), publishes those same
+images to `ghcr.io/<owner>/<repository>-backend` and `-frontend`, and creates a
+GitHub Release with their digests, SBOMs and build provenance. An existing
+version is never overwritten. The images do not contain the migrations: apply
+`backend/migrations` from the same tag before starting them.
+
+The steps are in a shared workflow,
+[release-workflows](https://github.com/yaeouk-rajab/release-workflows), pinned
+to a commit in `.github/workflows/release.yml`. To stop depending on it, copy
+its `container-release.yml` into this repository and point `uses:` at the copy.
+
+The shared workflow signs the images, so verify with it as the signer:
+
+```bash
+gh attestation verify oci://ghcr.io/<owner>/<repository>-backend@<digest> \
+  --repo <owner>/<repository> --signer-repo yaeouk-rajab/release-workflows
+```
+
 ## Security notes
 
 - `SESSION_SIGNING_SECRET` has no default; the backend refuses to start

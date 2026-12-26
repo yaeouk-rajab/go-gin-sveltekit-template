@@ -140,6 +140,22 @@ jobs:
       - name: go test
         run: go test ./... -race
 
+  images:
+    name: Images (build and smoke test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the backend and frontend images
+        run: |
+          docker build -t starterapp-backend:ci backend
+          docker build -t starterapp-frontend:ci frontend
+
+      - name: Smoke-test them together
+        run: .github/scripts/smoke-test.sh starterapp-backend:ci starterapp-frontend:ci
+
   # Offline validation of the deployment layer: no cluster or cloud
   # credentials. `terraform fmt` is a syntax check and `kubectl kustomize`
   # renders the production overlay without contacting an API server.
